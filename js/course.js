@@ -195,7 +195,8 @@
       h("button", { class: "btn ghost", type: "button", text: "Play with the bit-by-bit guide", onclick: function () { A.VISUALS[0].open(A.learnMenu); } }),
       key("Then tell Claude, in your own words, what a subnet mask does and why a /26 has 62 usable addresses. If you can explain it, you know it.")]; } }
   ];
-  A.COURSES = [{ id: "subnet", title: "Subnetting from zero", sub: "What it is, why it exists and how to do it, one small step at a time", chapters: SUBNET }];
+  A.COURSES = [{ id: "subnet", obj: ["1.3"], title: "Subnetting from zero", sub: "What it is, why it exists and how to do it, one small step at a time", chapters: SUBNET }];
+  A._course = { p: p, ul: ul, ol: ol, key: key, table: table, ask: ask, S: S };
   A.courseDone = function (id) { return ((A.ST.learn.course || {})[id] || 0); };
 
   A.runCourse = function (id, at, backTo) {

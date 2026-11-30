@@ -90,6 +90,12 @@
     if (nxt) kids.push(h("button", { class: (cd < cn ? "hero alt" : "hero") + A.tone(nxt.domain), type: "button", onclick: function () { A.runLesson(nxt); } }, [h("span", { class: "eyebrow", text: "Up next · objective " + nxt.objective }), h("span", { class: "hero-title", text: nxt.title.replace(/^[\d.]+\s*/, "") }),
       h("span", { class: "hero-sub", text: "About 10 minutes. " + (A.visualsFor(nxt.objective).length ? "Includes a visual guide." : "Ends with questions you answer out loud.") }), h("span", { class: "hero-go", text: "Start lesson ›" })]));
     if (cd >= cn) kids.push(A.modeList([{ name: crs.title, sub: "The from-scratch course. Tap to go through it again", badge: "done", done: true, go: function () { A.runCourse(crs.id, 0); } }]));
+    var weak = A.weakObjectives(), more = A.COURSES.slice(1).map(function (c) {
+      var d = A.courseDone(c.id), n = c.chapters.length, w = c.obj.some(function (o) { return weak.indexOf(o) >= 0; });
+      return { name: c.title, sub: (d >= n ? "Done. Tap to go through it again" : d ? "Chapter " + (d + 1) + " of " + n : n + " short chapters") + " \u00b7 objective " + c.obj.join(", ") + (w && d < n ? " \u00b7 weak spot" : ""), tone: c.obj[0].charAt(0), badge: d >= n ? "done" : null, done: d >= n, go: function () { A.runCourse(c.id, d >= n ? 0 : null); } }; });
+    kids.push(h("h2", { text: "More courses from zero" }));
+    kids.push(h("p", { class: "small muted", text: "Step by step, with a question to answer before each next chapter." + (weak.length ? " Your placement weak spots come first on the Today page." : "") }));
+    kids.push(A.modeList(more));
     kids.push(h("h2", { text: "Visual guides" }));
     kids.push(h("p", { class: "small muted", text: "Colours follow the five parts of the exam." })); kids.push(A.toneKey());
     kids.push(h("div", { class: "tiles" }, A.VISUALS.map(function (v) { return h("button", { class: "tile" + A.tone(v.obj[0].charAt(0)), type: "button", onclick: function () { v.open(A.learnMenu); } }, [h("span", { class: "tile-obj mono", text: v.obj.join(" · ") }), h("span", { class: "tile-title", text: v.title }), h("span", { class: "tile-sub", text: v.sub })]); })));

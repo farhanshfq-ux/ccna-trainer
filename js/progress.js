@@ -99,16 +99,22 @@
     var steps = [], wk = currentWeek(), day = new Date().getDay(), weekend = day === 0 || day === 6, all = A.D.questions;
     var p = A.LS.get("placement"), due = A.dueCards().length, fresh = A.D.flashcards.filter(function (k) { return !A.ST.cards.cards[k.id]; }).length;
     if (!A.placementDone()) steps.push({ name: "Placement test", sub: p && p.answers && p.answers.length ? "Carry on from question " + (p.answers.length + 1) : "40 questions plus a subnetting speed test. Do this first", go: A.placementMenu });
-    var lesson = A.nextLesson(), crs = A.COURSES[0], cd = A.courseDone(crs.id);
-    if (cd < crs.chapters.length) steps.push({ name: crs.title + ": chapter " + (cd + 1) + " of " + crs.chapters.length, sub: crs.chapters[cd].t + ". About 5 minutes", done: A.doneToday("course"), go: function () { A.runCourse(crs.id, null, A.home); } });
+    var lesson = A.nextLesson(), crs = A.COURSES[0], cd = A.courseDone(crs.id), ns = A.nextStudy(), age = A.placementAge();
+    if (ns && ns.course) { var nc = ns.course, nd = Math.min(A.courseDone(nc.id), nc.chapters.length - 1);
+      steps.push({ name: "Weak spot: " + nc.title + ", chapter " + (nd + 1) + " of " + nc.chapters.length, sub: nc.chapters[nd].t + ". About 5 minutes. Picked from your placement test", done: A.doneToday("course"), go: function () { A.runCourse(nc.id, null, A.home); } }); }
+    else if (cd < crs.chapters.length) steps.push({ name: crs.title + ": chapter " + (cd + 1) + " of " + crs.chapters.length, sub: crs.chapters[cd].t + ". About 5 minutes", done: A.doneToday("course"), go: function () { A.runCourse(crs.id, null, A.home); } });
     else if (lesson) steps.push({ name: "Learn: " + lesson.title.replace(/^[\d.]+\s*/, ""), sub: "Step-by-step lesson" + (A.visualsFor(lesson.objective).length ? " with a visual guide" : "") + ", about 10 minutes", done: A.doneToday("lesson"), go: function () { A.runLesson(lesson, 0, A.home); } });
     steps.push({ name: "Flashcards", sub: due ? due + " due today" : fresh ? "20 new cards" : "Nothing due today", done: A.doneToday("flashcards"), go: function () { A.cardsToday(A.home); } });
     var mix = wk && wk.n >= 6 ? ["Everything mixed", A.genAll, 15] : ["IPv4 mixed", A.genV4, 10];
     steps.push({ name: "Subnetting drill", sub: mix[2] + " timed questions", done: A.doneToday("subnet"), go: function () { A.runDrill(mix[0], mix[1], mix[2], { backTo: A.home }); } });
-    var objs = wk ? wk.objectives.filter(function (o) { return all.some(function (q) { return q.objective === o; }); }) : [];
-    if (objs.length) steps.push({ name: "Quiz on this week's topic", sub: "10 questions on " + objs.join(", "), done: A.doneToday("quiz"), go: function () {
+    var weakQ = ns ? all.filter(function (q) { return q.objective === ns.objective; }) : [];
+    var objs = weakQ.length ? [] : wk ? wk.objectives.filter(function (o) { return all.some(function (q) { return q.objective === o; }); }) : [];
+    if (weakQ.length) steps.push({ name: "Quiz on your weak spot: objective " + ns.objective, sub: "10 questions. " + ((A.D.plan.objectives || {})[ns.objective] || ""), done: A.doneToday("quiz"), go: function () {
+      A.runQuiz("Weak spot " + ns.objective, A.pickQ(weakQ, 10), A.home); } });
+    else if (objs.length) steps.push({ name: "Quiz on this week's topic", sub: "10 questions on " + objs.join(", "), done: A.doneToday("quiz"), go: function () {
       A.runQuiz("Week " + wk.n + ": " + objs.join(", "), A.pickQ(all.filter(function (q) { return objs.indexOf(q.objective) >= 0; }), 10), A.home); } });
     else steps.push({ name: "Mixed quiz", sub: "10 questions, weighted like the exam", done: A.doneToday("quiz"), go: function () { A.runQuiz("Mixed quiz (10)", A.pickByWeight(all, 10), A.home); } });
+    if (age !== null && age >= 21) steps.push({ name: "Retake the placement test", sub: "It has been " + age + " days. See what has moved", go: A.retakePlacement });
     if (wk && wk.n >= 17 && weekend) steps.push({ name: "Full mock exam", sub: "100 questions, 120 minutes", done: A.doneToday("mock"), go: A.mockMenu });
     else if (weekend) steps.push({ name: "Troubleshooting scenario", sub: "Weekend: one broken network", done: A.doneToday("troubleshoot"), go: function () { A.runScenarios(A.pickScenarios(1), A.home); } });
     return steps.map(function (s) { if (s.done) { s.badge = "done"; } return s; });

@@ -320,6 +320,7 @@
         h("dt", { text: "Skipped" }), h("dd", { text: String(p.answers.filter(function (a) { return a.skipped; }).length) }),
         h("dt", { text: "Subnetting correct" }), h("dd", { text: p.subnet ? p.subnet.correct + "/" + p.subnet.total : "-" }),
         h("dt", { text: "Subnetting average (target " + A.GOAL + "s)" }), h("dd", { text: p.subnet ? p.subnet.avg_time.toFixed(1) + "s" : "-" })])]),
+      A.placementAge() >= 21 ? h("button", { class: "btn", type: "button", text: "Retake the placement test", onclick: A.retakePlacement }) : h("p", { class: "small muted", text: "You can retake the test 21 days after this one, to see what has moved." }),
       h("h2", { text: "Send the results to your coach" }),
       h("p", { class: "small muted", text: "Copy this and paste it into your chat with Claude. Your study plan is re-weighted from it." }),
       area, h("button", { class: "btn", type: "button", text: "Copy results", onclick: function () { A.copy(area.value, area, status); } }), status,

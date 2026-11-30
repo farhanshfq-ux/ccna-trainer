@@ -177,7 +177,7 @@
         A.H = A.H.concat(remoteH.filter(function (x) { return !here[x.ts]; })).sort(function (a, b) { return a.ts < b.ts ? -1 : 1; });
         A.LS.set("history", A.H);
         var rp = r[DOCS.length + 1].exists ? clone(r[DOCS.length + 1].data()) : null, lp = A.LS.get("placement");
-        if (rp && rp.complete && !(lp && lp.complete && (lp.finished || 0) > (rp.finished || 0))) A.LS.set("placement", rp);
+        if (rp && rp.complete && !(lp && ((lp.complete && (lp.finished || 0) > (rp.finished || 0)) || (!lp.complete && (lp.started || 0) > (rp.finished || 0))))) A.LS.set("placement", rp);
         else if (lp && lp.complete) A.cloudPut("placement", lp);
         flush(); pushPending();
       });
