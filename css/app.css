@@ -327,3 +327,10 @@ ol.plain { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: colum
 .tone-key { display: flex; flex-wrap: wrap; gap: 6px; }
 .tone-chip { display: inline-flex; align-items: center; font-size: 0.75rem; font-weight: 600; border-radius: 999px; padding: 4px 10px 4px 8px; background: var(--tone-soft); color: var(--tone); }
 .tone-chip .dot { margin-right: 6px; width: 8px; height: 8px; flex-basis: 8px; }
+
+/* exam-ready bar and the daily session */
+.track.big { height: 14px; border-radius: 7px; }
+.track.goal { position: relative; }
+.track.goal::after { content: ""; position: absolute; left: 80%; top: -2px; bottom: -2px; width: 2px; background: var(--ink, currentColor); opacity: .45; }
+.ready-panel .fill { transition: width .4s ease; }
+.learn-link { border-left: 4px solid var(--accent, var(--tone, #0a6c8f)); }

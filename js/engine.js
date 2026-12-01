@@ -138,6 +138,7 @@
         A.setKids(out, [h("p", { class: "qtext", text: q.question }), q.exhibit ? A.exhibit(q.exhibit) : null,
           h("p", { class: "verdict " + (first.correct ? "ok" : "bad"), text: first.correct ? "Correct." : (A.isCorrect(q, given) ? "Right on the second attempt. Scored as wrong." : "Incorrect.") }),
           A.reviewUI(q, given, layout),
+          first.correct || !A.studyLink ? null : A.studyLink(q, function () { paint(); reveal(given); }),
           h("button", { class: "btn", type: "button", text: i + 1 < qs.length ? "Next question" : "See results", onclick: function () { sheet.push({ q: q, correct: first.correct }); i++; step(); } })]);
         window.scrollTo(0, 0);
       }
@@ -153,10 +154,11 @@
         }
         reveal(given);
       }
-      frame({ title: label, back: done, backLabel: "Finish" }, [
+      function paint() { frame({ title: label, back: done, backLabel: "Finish" }, [
         A.plate("Question " + (i + 1) + " of " + qs.length, "Objective " + q.objective, qs.length, function (k) { return k < sheet.length ? (sheet[k].correct ? "done" : "bad") : k === i ? "now" : ""; }),
         DOMAINS[q.domain] ? h("span", { class: "eyebrow pill" + A.tone(q.domain), text: "Domain " + q.domain + " · " + DOMAINS[q.domain][0] }) : null,
-        ui.el, checkBtn, out]);
+        ui.el, checkBtn, out]); }
+      paint();
     }
     if (!qs.length) return exit();
     step();
@@ -222,7 +224,7 @@
     frame({ title: "Mock results", tab: "more" }, [
       h("div", { class: "stack tight" }, [h("span", { class: "eyebrow", text: (s.full ? "Full mock" : "Half mock") + (timedOut ? " · time ran out" : "") }),
         h("div", { class: "score", text: s.percent + "%" }), h("p", { class: "muted", text: s.correct + " of " + s.total + " correct. Time used " + A.fmtClock(used) + ". Unanswered " + s.unanswered + "." })]),
-      h("div", { class: "notice " + (s.percent >= TARGET ? "ok" : ""), text: s.percent >= TARGET ? "At or above the " + TARGET + "% target. You need three full mocks in a row at this level." : "Below the " + TARGET + "% target. That is information, not a verdict: the breakdown shows what to fix." }),
+      h("div", { class: "notice " + (s.percent >= TARGET ? "ok" : ""), text: s.percent >= TARGET ? "At or above the " + TARGET + "% target. You need your last two full mocks at this level." : "Below the " + TARGET + "% target. That is information, not a verdict: the breakdown shows what to fix." }),
       h("h2", { text: "Breakdown per domain" }), A.domainBars(s.by_domain),
       weak.length ? h("div", { class: "panel stack tight" }, [h("h2", { text: "Weakest objectives in this mock" }), h("div", { class: "tbl" }, [h("table", {}, weak.map(function (o) {
         return h("tr", {}, [h("td", { class: "mono", text: o }), h("td", { text: A.objName(o) }), h("td", { class: "n", text: s.by_objective[o][0] + "/" + s.by_objective[o][1] })]); }))])]) : null,

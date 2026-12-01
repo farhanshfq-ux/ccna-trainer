@@ -13,10 +13,11 @@
   /* A question the learner must get right. options[0] is the right answer; the rest are [text, why it is wrong]. */
   function ask(gate, q, options, why) {
     gate.need++;
-    var out = h("div"), solved = false, list = h("div", { class: "stack" });
+    var out = h("div"), solved = false, tried = false, obj = A._courseObj, list = h("div", { class: "stack" });
     A.shuffle(options.map(function (o, i) { return { text: i ? o[0] : o, right: !i, note: i ? o[1] : "" }; })).forEach(function (o) {
       list.appendChild(h("button", { class: "opt", type: "button", onclick: function (e) {
         if (solved) return; var b = e.currentTarget;
+        if (!tried && obj && A.noteCourseAnswer) A.noteCourseAnswer(obj, o.right); tried = true;
         if (o.right) { solved = true; b.classList.add("right"); b.querySelector(".mark").textContent = "✓"; A.setKids(out, [h("div", { class: "notice ok", text: "Yes. " + why })]); gate.done(); }
         else { b.classList.add("wrong"); b.disabled = true; b.querySelector(".mark").textContent = "✕"; A.setKids(out, [h("div", { class: "notice", text: "Not that one. " + (o.note || "Look at the picture again and try another.") })]); }
       } }, [h("span", { class: "mark" }), h("span", { class: "txt", text: o.text })]));
@@ -199,12 +200,15 @@
   A._course = { p: p, ul: ul, ol: ol, key: key, table: table, ask: ask, S: S };
   A.courseDone = function (id) { return ((A.ST.learn.course || {})[id] || 0); };
 
-  A.runCourse = function (id, at, backTo) {
+  /* opts.one: show a single chapter, then go back (used by the daily session and by "learn this" links) */
+  A.runCourse = function (id, at, backTo, opts) {
+    opts = opts || {};
     var course = A.COURSES.filter(function (c) { return c.id === id; })[0], exit = backTo || A.learnMenu, n = course.chapters.length;
-    var i = at != null ? at : Math.min(A.courseDone(id), n - 1), ch = course.chapters[i], last = i === n - 1;
-    var next = h("button", { class: "btn", type: "button", id: "course-next", text: last ? "Finish the course" : "Next: " + course.chapters[i + 1].t, onclick: function () {
+    var i = at != null ? at : Math.min(A.courseDone(id), n - 1), ch = course.chapters[i], last = i === n - 1 || opts.one;
+    A._courseObj = (course.obj || [])[0] || null;
+    var next = h("button", { class: "btn", type: "button", id: "course-next", text: opts.one ? (opts.doneText || "Done") : last ? "Finish the course" : "Next: " + course.chapters[i + 1].t, onclick: function () {
       A.ST.learn.course = A.ST.learn.course || {};
-      if (i + 1 > A.courseDone(id)) { A.ST.learn.course[id] = i + 1; A.touch("learn"); A.addHistory({ kind: "course", label: course.title + ", chapter " + (i + 1) + ": " + ch.t, total: gate.need, correct: gate.need }); }
+      if (i === A.courseDone(id)) { A.ST.learn.course[id] = i + 1; A.touch("learn"); A.addHistory({ kind: "course", label: course.title + ", chapter " + (i + 1) + ": " + ch.t, total: gate.need, correct: gate.need }); }
       if (last) exit(); else A.runCourse(id, i + 1, backTo); } });
     var gate = { need: 0, got: 0, done: function () { gate.got++; paintGate(); } }, hint = h("p", { class: "small muted" });
     function paintGate() { var open = gate.got >= gate.need || i < A.courseDone(id); next.disabled = !open; hint.textContent = open ? "" : "Answer the question" + (gate.need > 1 ? "s" : "") + " above to carry on (" + gate.got + " of " + gate.need + " done)."; }
@@ -212,7 +216,7 @@
     frame({ title: course.title, back: exit, backLabel: "Leave" }, [
       A.plate("Chapter " + (i + 1) + " of " + n, "", n, function (k) { return k < i ? "done" : k === i ? "now" : ""; }),
       h("h1", { text: ch.t }), h("div", { class: "stack course" }, body), hint,
-      h("div", { class: "row" }, [i > 0 ? h("button", { class: "btn quiet", type: "button", text: "Back", onclick: function () { A.runCourse(id, i - 1, backTo); } }) : null, next])]);
+      h("div", { class: "row" }, [i > 0 && !opts.one ? h("button", { class: "btn quiet", type: "button", text: "Back", onclick: function () { A.runCourse(id, i - 1, backTo); } }) : null, next])]);
     paintGate();
   };
 })(window.CCNA);

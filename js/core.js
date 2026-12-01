@@ -5,7 +5,7 @@
   var A = window.CCNA = {};
   A.DOMAINS = { 1: ["Network Infrastructure and Connectivity", 25], 2: ["Switching and Network Access", 25], 3: ["IP Routing", 20],
                 4: ["Network Services and Security", 20], 5: ["AI, and Network Operations and Management", 10] };
-  A.GOAL = 20; A.GOAL_ACC = 95; A.TARGET = 90;
+  A.GOAL = 20; A.GOAL_ACC = 95; A.TARGET = 85;
 
   var view = document.getElementById("view"), barBack = document.getElementById("bar-back"), barTitle = document.getElementById("bar-title"),
       tabs = document.getElementById("tabs"), ticker = null, backHandler = null;

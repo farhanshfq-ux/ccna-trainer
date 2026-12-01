@@ -27,7 +27,7 @@
   function checklist() {
     var mocks = fullMocks().slice(-3), sub = A.subnetRecent(), sc = A.scenRecent(), co = A.D.coach || {};
     return [
-      [mocks.length === 3 && mocks.every(function (m) { return m.percent >= TARGET; }), "Three full mock exams in a row at " + TARGET + "% or above", mocks.length ? mocks.map(function (m) { return Math.round(m.percent) + "%"; }).join(", ") : "no full mocks yet"],
+      [mocks.length >= 2 && mocks.slice(-2).every(function (m) { return m.percent >= TARGET; }), "Your last two full mock exams at " + TARGET + "% or above", mocks.length ? mocks.map(function (m) { return Math.round(m.percent) + "%"; }).join(", ") : "no full mocks yet"],
       [!!(co.total && co.exam_ready === co.total), "Every blueprint objective marked Exam-ready", co.total ? co.exam_ready + " of " + co.total + " lines Exam-ready (your coach updates this)" : "updated by your coach"],
       [sub.n >= 50 && sub.avg < GOAL && sub.accuracy >= GOAL_ACC, "Subnetting under " + GOAL + "s average with " + GOAL_ACC + "%+ accuracy", sub.n ? "last " + sub.n + " answers: " + Math.round(sub.accuracy) + "% correct, " + sub.avg.toFixed(1) + "s average" + (sub.n < 50 ? " (50 answers needed)" : "") : "no drills yet"],
       [co.capstones_done >= 3, "Every capstone lab completed without the solution", (co.capstones_done || 0) + " of 3 done (your coach updates this)"],
@@ -137,7 +137,9 @@
         h("div", { class: "stat" }, [h("span", { class: "num", text: String(streak) }), h("span", { class: "lbl", text: "Day streak" })]),
         h("div", { class: "stat" }, [h("span", { class: "num", text: days === null ? "\u2013" : String(Math.max(0, days)) }), h("span", { class: "lbl", text: "Days to exam" })])]),
       needDates ? h("div", { class: "panel stack" }, [h("h2", { text: "Set up your plan" }), h("p", { class: "small muted", text: "Enter your exam date and the Monday you start studying. They are stored on this phone only." }), A.datesForm(A.home)]) : null,
-      h("h2", { text: "Today's session: learn, practise, check" }),
+      A.sessionHero(),
+      A.examReadyPanel(true),
+      h("h2", { text: "Or pick one thing" }),
       h("div", { class: "path" }, suggested().map(function (s, k) { return h("button", { class: "path-step" + (s.done ? " done" : ""), type: "button", onclick: s.go }, [h("span", { class: "path-num", text: s.done ? "\u2713" : String(k + 1) }),
         h("span", { class: "txt" }, [h("span", { class: "name", text: s.name }), h("span", { class: "sub", text: s.sub })]), h("span", { class: "chev", text: "\u203a" })]); })),
       wk && wk.lab ? h("p", { class: "small muted", text: "This week's hands-on: " + wk.lab + ". Do it in the chat with Claude: type \"lab\" there." }) : null,
