@@ -71,6 +71,7 @@
     }
     function paint() {
       var c = cards[i], last = i === cards.length - 1;
+      A.here({ c: "lesson", obj: d.objective, at: i });
       frame({ title: "Objective " + d.objective, back: exit, backLabel: "Leave" }, [
         A.plate((i + 1) + ". " + c.name, (i + 1) + " of " + cards.length, cards.length, function (k) { return k < i ? "done" : k === i ? "now" : ""; }),
         i === 0 ? h("h1", { text: d.title.replace(/^[\d.]+\s*/, "") }) : h("h2", { text: c.name }),

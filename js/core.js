@@ -41,7 +41,11 @@
     Array.prototype.forEach.call(tabs.children, function (b) { if (b.dataset.tab === opts.tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
     A.setKids(view, nodes);
     window.scrollTo(0, 0);
+    if (opts.tab) A.here({ c: "tab", tab: opts.tab });
   };
+  /* Remember the screen in use. iPhones quietly close home-screen apps that sit in the background, and the next
+     open starts from scratch; main.js reads this back so a chapter or lesson reopens where it was left. */
+  A.here = function (r) { if (A.LS) A.LS.set("here", { r: r, t: Date.now() }); };
   barBack.addEventListener("click", function () { if (backHandler) backHandler(); });
 
   A.rnd = function (n) { return Math.floor(Math.random() * n); };

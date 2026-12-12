@@ -213,6 +213,7 @@
     var gate = { need: 0, got: 0, done: function () { gate.got++; paintGate(); } }, hint = h("p", { class: "small muted" });
     function paintGate() { var open = gate.got >= gate.need || i < A.courseDone(id); next.disabled = !open; hint.textContent = open ? "" : "Answer the question" + (gate.need > 1 ? "s" : "") + " above to carry on (" + gate.got + " of " + gate.need + " done)."; }
     var body = ch.make(gate);
+    A.here({ c: "course", id: id, at: i });
     frame({ title: course.title, back: exit, backLabel: "Leave" }, [
       A.plate("Chapter " + (i + 1) + " of " + n, "", n, function (k) { return k < i ? "done" : k === i ? "now" : ""; }),
       h("h1", { text: ch.t }), h("div", { class: "stack course" }, body), hint,
